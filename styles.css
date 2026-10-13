@@ -1066,10 +1066,25 @@ h1, h2, h3, h4 { line-height: 1.22; }
   .site-footer { display: none; }
 }
 
-/* Narrow mobile hero and Bot tab layout. */
-@media (width < 600px) {
+/* Mobile hero: logo and every scene badge stay visible, scale with the screen and hug the images.
+   --hero-w = container width = admin image width (aspect ≈ .64); phone image is 42% wide, 100px down, ≈ .525 × width tall. */
+@media (max-width: 640px) {
+  .hero-showcase { --hero-w: calc(100vw - 32px); height: max(calc(108px + var(--hero-w) * .525), calc(40px + var(--hero-w) * .64)); }
+  .hero-showcase .showcase-logo { display: block; top: calc(20px + var(--hero-w) * .075); left: calc(var(--hero-w) * .044); width: calc(var(--hero-w) * .153); height: calc(var(--hero-w) * .053); }
   .hero-showcase .scene-badge,
-  .hero-showcase .showcase-logo { display: none; }
+  .hero-showcase .float-chip { display: flex; height: clamp(24px, calc(var(--hero-w) * .075), 32px); min-width: 0; gap: 4px; padding: 2px 9px 2px 3px; font-size: clamp(10px, calc(var(--hero-w) * .03), 12px); white-space: nowrap; }
+  .hero-showcase .scene-badge img,
+  .hero-showcase .float-chip img { width: clamp(18px, calc(var(--hero-w) * .055), 24px); height: clamp(18px, calc(var(--hero-w) * .055), 24px); }
+  .hero-showcase .scene-field { padding-left: 9px; }
+  .hero-showcase .scene-office { top: 6px; left: 14%; }
+  .hero-showcase .scene-store { top: calc(20px + var(--hero-w) * .1); right: 3%; }
+  .hero-showcase .float-chat { top: calc(var(--hero-w) * .64 - 30px); bottom: auto; left: 3%; }
+  .hero-showcase .scene-warehouse { top: calc(var(--hero-w) * .64 + 6px); bottom: auto; left: 30%; }
+  .hero-showcase .scene-field { top: calc(var(--hero-w) * .525 + 60px); right: 4%; bottom: auto; }
+}
+
+/* Narrow mobile Bot tab layout. */
+@media (width < 600px) {
   .marketplace .tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .marketplace .tabs button { min-width: 0; padding-inline: 8px; white-space: nowrap; }
   .marketplace .tabs > span { grid-column: 1 / -1; }
