@@ -295,6 +295,35 @@
       '501 以上': '501以上'
     };
 
+    const phoneInput = demoForm.querySelector('[name="phone"]');
+
+    // Wix phone field expects an international number; local numbers default to Taiwan (+886).
+    function normalizePhone(value) {
+      const raw = value.trim();
+      if (!/^\+?[\d\s().-]+$/.test(raw)) return '';
+      const digits = raw.replace(/\D/g, '');
+      let phone = '';
+      if (raw.startsWith('+')) phone = digits;
+      else if (digits.startsWith('00')) phone = digits.slice(2);
+      else if (digits.startsWith('0')) phone = `886${digits.slice(1)}`;
+      else if (digits.startsWith('886')) phone = digits;
+      if (phone.startsWith('8860')) phone = `886${phone.slice(4)}`;
+      const valid = phone.startsWith('886')
+        ? /^886[2-9]\d{7,8}$/.test(phone)
+        : /^[1-9]\d{7,14}$/.test(phone);
+      return valid ? `+${phone}` : '';
+    }
+
+    function validatePhone() {
+      phoneInput.setCustomValidity(
+        !phoneInput.value.trim() || normalizePhone(phoneInput.value)
+          ? ''
+          : '請輸入有效的電話號碼，例如 0912-345-678；海外號碼請加國碼，例如 +81。'
+      );
+    }
+
+    phoneInput.addEventListener('input', validatePhone);
+
     let pendingId = null;
     let timeoutId;
 
@@ -327,6 +356,7 @@
 
     demoForm.addEventListener('submit', (event) => {
       event.preventDefault();
+      validatePhone();
       if (pendingId || !demoForm.reportValidity()) return;
 
       if (window.parent === window) {
@@ -363,6 +393,7 @@
           company: String(values.get('company') || ''),
           jobTitle: String(values.get('role') || ''),
           email: String(values.get('email') || ''),
+          phone: normalizePhone(String(values.get('phone') || '')),
           companySize: sizeMap[size] || size,
           feature: interest === 'Bot 應用服務'
             ? 'Bot應用服務'

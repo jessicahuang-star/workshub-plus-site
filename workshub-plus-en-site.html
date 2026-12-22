@@ -437,6 +437,7 @@ h1, h2, h3, h4 { line-height: 1.22; }
 .demo-card h2 { margin-bottom: 20px; font-size: 44px; line-height: 47.58px; letter-spacing: 0; }
 .demo-card > p { margin-bottom: 30px; color: var(--muted); font-size: 16px; line-height: 21.45px; }
 .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 21px 18px; }
+.form-grid .field-interest { grid-column: 1 / -1; }
 .demo-card label span { display: block; margin-bottom: 7px; color: #6e7d91; font-size: 14px; font-weight: 800; line-height: 18.15px; }
 .demo-card label .required-field::before { content: "*"; margin-right: 4px; color: #ff5900; }
 .demo-card input, .demo-card select, .demo-card textarea { width: 100%; border: 1px solid var(--line); border-radius: 9px; color: var(--navy); background: #fff; outline: 0; transition: border-color .2s ease, box-shadow .2s ease; }
@@ -574,6 +575,8 @@ h1, h2, h3, h4 { line-height: 1.22; }
   .demo-card { padding: 30px 20px; }
   .demo-card h2 { font-size: 33px; }
   .form-grid { grid-template-columns: 1fr; }
+  .form-grid .field-size { order: 1; }
+  .form-grid .field-interest { order: 2; }
   .footer-inner { grid-template-columns: 1fr; gap: 10px; padding: 22px 0; text-align: center; }
   .footer-brand { justify-content: center; }
   .footer-inner span:last-child { text-align: center; }
@@ -1457,9 +1460,10 @@ p, .faq-answer { text-wrap: pretty; }
                 <label for="demo-name"><span class="required-field">Name</span><input id="demo-name" type="text" name="name" autocomplete="name" required /></label>
                 <label for="demo-company"><span class="required-field">Company</span><input id="demo-company" type="text" name="company" autocomplete="organization" required /></label>
                 <label for="demo-role"><span>Job Title / Department</span><input id="demo-role" type="text" name="role" autocomplete="organization-title" /></label>
+                <label class="field-size" for="demo-size"><span>Company Size</span><select id="demo-size" name="size" autocomplete="off"><option value=""></option><option value="1–50">1–50</option><option value="51–200">51–200</option><option value="201–500">201–500</option><option value="501 以上">501+</option></select></label>
                 <label for="demo-email"><span class="required-field">Email</span><input id="demo-email" type="email" name="email" autocomplete="email" required /></label>
-                <label for="demo-size"><span>Company Size</span><select id="demo-size" name="size" autocomplete="off"><option value=""></option><option value="1–50">1–50</option><option value="51–200">51–200</option><option value="201–500">201–500</option><option value="501 以上">501+</option></select></label>
-                <label for="demo-interest"><span>Features of Interest</span><select id="demo-interest" name="interest" autocomplete="off"><option value=""></option><option value="組織治理">Organization Governance</option><option value="Bot 應用服務">Bot Services</option><option value="系統整合">System Integration</option><option value="洞察與稽核">Insight &amp; Audit</option></select></label>
+                <label for="demo-phone"><span class="required-field">Phone Number</span><input id="demo-phone" type="tel" name="phone" autocomplete="tel" required /></label>
+                <label class="field-interest" for="demo-interest"><span>Features of Interest</span><select id="demo-interest" name="interest" autocomplete="off"><option value=""></option><option value="組織治理">Organization Governance</option><option value="Bot 應用服務">Bot Services</option><option value="系統整合">System Integration</option><option value="洞察與稽核">Insight &amp; Audit</option></select></label>
               </div>
               <label class="full-field" for="demo-message"><span>Tell Us About Your Needs</span><textarea id="demo-message" name="message" rows="4" autocomplete="off"></textarea></label>
               <button class="button form-submit" type="submit">Book a WorksHub+ Demo</button>
@@ -1768,6 +1772,35 @@ p, .faq-answer { text-wrap: pretty; }
       '501 以上': '501以上'
     };
 
+    const phoneInput = demoForm.querySelector('[name="phone"]');
+
+    // Wix phone field expects an international number; local numbers default to Taiwan (+886).
+    function normalizePhone(value) {
+      const raw = value.trim();
+      if (!/^\+?[\d\s().-]+$/.test(raw)) return '';
+      const digits = raw.replace(/\D/g, '');
+      let phone = '';
+      if (raw.startsWith('+')) phone = digits;
+      else if (digits.startsWith('00')) phone = digits.slice(2);
+      else if (digits.startsWith('0')) phone = `886${digits.slice(1)}`;
+      else if (digits.startsWith('886')) phone = digits;
+      if (phone.startsWith('8860')) phone = `886${phone.slice(4)}`;
+      const valid = phone.startsWith('886')
+        ? /^886[2-9]\d{7,8}$/.test(phone)
+        : /^[1-9]\d{7,14}$/.test(phone);
+      return valid ? `+${phone}` : '';
+    }
+
+    function validatePhone() {
+      phoneInput.setCustomValidity(
+        !phoneInput.value.trim() || normalizePhone(phoneInput.value)
+          ? ''
+          : 'Please enter a valid phone number. For numbers outside Taiwan, include the country code, e.g. +1.'
+      );
+    }
+
+    phoneInput.addEventListener('input', validatePhone);
+
     let pendingId = null;
     let timeoutId;
 
@@ -1800,6 +1833,7 @@ p, .faq-answer { text-wrap: pretty; }
 
     demoForm.addEventListener('submit', (event) => {
       event.preventDefault();
+      validatePhone();
       if (pendingId || !demoForm.reportValidity()) return;
 
       if (window.parent === window) {
@@ -1836,6 +1870,7 @@ p, .faq-answer { text-wrap: pretty; }
           company: String(values.get('company') || ''),
           jobTitle: String(values.get('role') || ''),
           email: String(values.get('email') || ''),
+          phone: normalizePhone(String(values.get('phone') || '')),
           companySize: sizeMap[size] || size,
           feature: interest === 'Bot 應用服務'
             ? 'Bot應用服務'

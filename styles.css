@@ -427,6 +427,7 @@ h1, h2, h3, h4 { line-height: 1.22; }
 .demo-card h2 { margin-bottom: 20px; font-size: 44px; line-height: 47.58px; letter-spacing: 0; }
 .demo-card > p { margin-bottom: 30px; color: var(--muted); font-size: 16px; line-height: 21.45px; }
 .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 21px 18px; }
+.form-grid .field-interest { grid-column: 1 / -1; }
 .demo-card label span { display: block; margin-bottom: 7px; color: #6e7d91; font-size: 14px; font-weight: 800; line-height: 18.15px; }
 .demo-card label .required-field::before { content: "*"; margin-right: 4px; color: #ff5900; }
 .demo-card input, .demo-card select, .demo-card textarea { width: 100%; border: 1px solid var(--line); border-radius: 9px; color: var(--navy); background: #fff; outline: 0; transition: border-color .2s ease, box-shadow .2s ease; }
@@ -564,6 +565,8 @@ h1, h2, h3, h4 { line-height: 1.22; }
   .demo-card { padding: 30px 20px; }
   .demo-card h2 { font-size: 33px; }
   .form-grid { grid-template-columns: 1fr; }
+  .form-grid .field-size { order: 1; }
+  .form-grid .field-interest { order: 2; }
   .footer-inner { grid-template-columns: 1fr; gap: 10px; padding: 22px 0; text-align: center; }
   .footer-brand { justify-content: center; }
   .footer-inner span:last-child { text-align: center; }
